@@ -1,0 +1,255 @@
+name: Build & Verify iOS IPA
+
+on:
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+jobs:
+  build-release-ipa:
+    name: Build & Verify Unsigned Release IPA
+    runs-on: macos-26-intel
+    timeout-minutes: 30
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Select Newest Stable Xcode
+        run: |
+          set -euo pipefail
+          ls -d /Applications/Xcode*.app || true
+          STABLE_XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null \
+            | grep -viE 'beta|rc|release_candidate' | sort -V | tail -n 1 || true)
+          if [[ -n "$STABLE_XCODE" && -d "$STABLE_XCODE" ]]; then
+            sudo xcode-select -s "$STABLE_XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen & Generate Project
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip" -o /tmp/xcodegen.zip
+          rm -rf /tmp/xcodegen-pkg
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen-pkg
+          sudo mkdir -p /usr/local/bin /usr/local/share/xcodegen
+          sudo cp /tmp/xcodegen-pkg/xcodegen/bin/xcodegen /usr/local/bin/xcodegen
+          sudo cp -R /tmp/xcodegen-pkg/xcodegen/share/xcodegen/* /usr/local/share/xcodegen/
+          xcodegen generate --spec project.yml
+          grep -q "AppIcon.icon" AliPDF.xcodeproj/project.pbxproj
+          if grep -q "icon.json in Resources" AliPDF.xcodeproj/project.pbxproj; then
+            echo "ERROR: XcodeGen flattened AppIcon.icon" >&2; exit 1
+          fi
+
+      - name: Validate Layered Liquid Glass App Icon
+        run: |
+          set -euo pipefail
+          chmod +x Scripts/verify-icon.sh Scripts/verify-ipa.sh Scripts/export-screenshots.py
+          ./Scripts/verify-icon.sh AliPDF/Resources/AppIcon.icon
+
+      - name: Build Unsigned Release iOS App (arm64, iphoneos)
+        run: |
+          set -euo pipefail
+          xcodebuild build \
+            -project AliPDF.xcodeproj \
+            -scheme AliPDF \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            ARCHS=arm64 \
+            ONLY_ACTIVE_ARCH=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGN_STYLE=Manual \
+            DEVELOPMENT_TEAM="" \
+            PROVISIONING_PROFILE_SPECIFIER="" \
+            SYMROOT="$PWD/build"
+
+      - name: Package & Verify Unsigned IPA
+        run: |
+          set -euo pipefail
+          rm -rf build/Payload build/AliPDF-unsigned.ipa
+          mkdir -p build/Payload
+          cp -R build/Release-iphoneos/AliPDF.app build/Payload/AliPDF.app
+          (cd build && zip -qry AliPDF-unsigned.ipa Payload)
+          ./Scripts/verify-ipa.sh build/AliPDF-unsigned.ipa
+
+      - name: Upload Unsigned IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AliPDF-unsigned-ipa
+          path: build/AliPDF-unsigned.ipa
+          retention-days: 30
+          if-no-files-found: error
+
+  iphone-tests-and-screenshots:
+    name: iPhone Tests & Screenshots
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Select Newest Stable Xcode
+        run: |
+          set -euo pipefail
+          ls -d /Applications/Xcode*.app || true
+          STABLE_XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null \
+            | grep -viE 'beta|rc|release_candidate' | sort -V | tail -n 1 || true)
+          if [[ -n "$STABLE_XCODE" && -d "$STABLE_XCODE" ]]; then
+            sudo xcode-select -s "$STABLE_XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen & Generate Project
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip" -o /tmp/xcodegen.zip
+          rm -rf /tmp/xcodegen-pkg
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen-pkg
+          sudo mkdir -p /usr/local/bin /usr/local/share/xcodegen
+          sudo cp /tmp/xcodegen-pkg/xcodegen/bin/xcodegen /usr/local/bin/xcodegen
+          sudo cp -R /tmp/xcodegen-pkg/xcodegen/share/xcodegen/* /usr/local/share/xcodegen/
+          xcodegen generate --spec project.yml
+          grep -q "AppIcon.icon" AliPDF.xcodeproj/project.pbxproj
+          if grep -q "icon.json in Resources" AliPDF.xcodeproj/project.pbxproj; then
+            echo "ERROR: XcodeGen flattened AppIcon.icon" >&2; exit 1
+          fi
+
+      - name: Run iPhone Tests (with Screenshot Capture)
+        run: |
+          set -euo pipefail
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          kind = sys.argv[1]
+          candidates = []
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS" not in runtime: continue
+              for d in devices:
+                  if d.get("isAvailable") and kind in d.get("name", ""):
+                      candidates.append((runtime, d["name"], d["udid"]))
+          candidates.sort(key=lambda x: (x[0], x[1]), reverse=True)
+          if not candidates: raise SystemExit(f"No available {kind} simulator")
+          print(candidates[0][2])
+          ' iPhone)
+          echo "Simulator UDID: $SIM_ID"
+          xcrun simctl boot "$SIM_ID" || true
+          rm -rf build/iPhoneTests.xcresult build/screenshots-iphone
+          xcodebuild test \
+            -project AliPDF.xcodeproj \
+            -scheme AliPDF \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -parallel-testing-enabled NO \
+            -skip-testing:AliPDFUITests/AliPDFUITests/test06_iPadLayout \
+            -resultBundlePath build/iPhoneTests.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Export iPhone Screenshots
+        if: always()
+        run: |
+          set -euo pipefail
+          chmod +x Scripts/export-screenshots.py
+          if [[ -d build/iPhoneTests.xcresult ]]; then
+            python3 Scripts/export-screenshots.py build/iPhoneTests.xcresult build/screenshots-iphone
+            ls -lh build/screenshots-iphone
+          fi
+
+      - name: Upload iPhone Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AliPDF-ui-screenshots-iphone
+          path: build/screenshots-iphone
+          retention-days: 30
+          if-no-files-found: error
+
+  ipad-ui-screenshots:
+    name: iPad Tests & Screenshots
+    runs-on: macos-26-intel
+    timeout-minutes: 45
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Select Newest Stable Xcode
+        run: |
+          set -euo pipefail
+          ls -d /Applications/Xcode*.app || true
+          STABLE_XCODE=$(ls -d /Applications/Xcode_*.app 2>/dev/null \
+            | grep -viE 'beta|rc|release_candidate' | sort -V | tail -n 1 || true)
+          if [[ -n "$STABLE_XCODE" && -d "$STABLE_XCODE" ]]; then
+            sudo xcode-select -s "$STABLE_XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
+
+      - name: Install XcodeGen & Generate Project
+        run: |
+          set -euo pipefail
+          curl -fsSL "https://github.com/yonaskolb/XcodeGen/releases/download/2.49.1/xcodegen.zip" -o /tmp/xcodegen.zip
+          rm -rf /tmp/xcodegen-pkg
+          unzip -q /tmp/xcodegen.zip -d /tmp/xcodegen-pkg
+          sudo mkdir -p /usr/local/bin /usr/local/share/xcodegen
+          sudo cp /tmp/xcodegen-pkg/xcodegen/bin/xcodegen /usr/local/bin/xcodegen
+          sudo cp -R /tmp/xcodegen-pkg/xcodegen/share/xcodegen/* /usr/local/share/xcodegen/
+          xcodegen generate --spec project.yml
+          grep -q "AppIcon.icon" AliPDF.xcodeproj/project.pbxproj
+          if grep -q "icon.json in Resources" AliPDF.xcodeproj/project.pbxproj; then
+            echo "ERROR: XcodeGen flattened AppIcon.icon" >&2; exit 1
+          fi
+
+      - name: Run iPad Tests (with Screenshot Capture)
+        run: |
+          set -euo pipefail
+          SIM_ID=$(xcrun simctl list devices available -j | python3 -c '
+          import json, sys
+          data = json.load(sys.stdin)
+          kind = sys.argv[1]
+          candidates = []
+          for runtime, devices in data.get("devices", {}).items():
+              if "iOS" not in runtime: continue
+              for d in devices:
+                  if d.get("isAvailable") and kind in d.get("name", ""):
+                      candidates.append((runtime, d["name"], d["udid"]))
+          candidates.sort(key=lambda x: (x[0], x[1]), reverse=True)
+          if not candidates: raise SystemExit(f"No available {kind} simulator")
+          print(candidates[0][2])
+          ' iPad)
+          echo "Simulator UDID: $SIM_ID"
+          xcrun simctl boot "$SIM_ID" || true
+          rm -rf build/iPadTests.xcresult build/screenshots-ipad
+          xcodebuild test \
+            -project AliPDF.xcodeproj \
+            -scheme AliPDF \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -destination "platform=iOS Simulator,id=$SIM_ID" \
+            -parallel-testing-enabled NO \
+            -only-testing:AliPDFUITests/AliPDFUITests/test06_iPadLayout \
+            -resultBundlePath build/iPadTests.xcresult \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Export iPad Screenshots
+        if: always()
+        run: |
+          set -euo pipefail
+          chmod +x Scripts/export-screenshots.py
+          if [[ -d build/iPadTests.xcresult ]]; then
+            python3 Scripts/export-screenshots.py build/iPadTests.xcresult build/screenshots-ipad
+            ls -lh build/screenshots-ipad
+          fi
+
+      - name: Upload iPad Screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: AliPDF-ui-screenshots-ipad
+          path: build/screenshots-ipad
+          retention-days: 30
+          if-no-files-found: error
