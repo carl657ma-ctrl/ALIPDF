@@ -6,6 +6,12 @@ import XCTest
 @MainActor
 final class AliPDFTests: XCTestCase {
 
+    override class func setUp() {
+        super.setUp()
+        XCTestObservationCenter.shared.addTestObserver(CIAnnotationObserver())
+    }
+
+
     func testSampleDocumentHasPagesAndSearchableText() {
         let document = PDFEngine.sampleDocument(pages: 3)
         XCTAssertEqual(document.pageCount, 3)
@@ -216,5 +222,17 @@ final class AliPDFTests: XCTestCase {
         let loaded = SignatureStore.load()
         XCTAssertEqual(loaded?.count, 1)
         XCTAssertEqual(loaded?.first?.count, 2)
+    }
+}
+
+// TEMPORARY CI diagnostics: surface failures as GitHub annotations.
+final class CIAnnotationObserver: NSObject, XCTestObservation {
+    func testCase(_ testCase: XCTestCase, didRecord issue: XCTIssue) {
+        let msg = issue.compactDescription.replacingOccurrences(of: "\n", with: " ")
+        print("::error::TESTFAIL \(testCase.name) \(msg)")
+    }
+    func testCaseDidFinish(_ testCase: XCTestCase) {
+        let failures = testCase.testRun?.failureCount ?? -1
+        print("::warning::TESTRESULT \(testCase.name) failures=\(failures)")
     }
 }
