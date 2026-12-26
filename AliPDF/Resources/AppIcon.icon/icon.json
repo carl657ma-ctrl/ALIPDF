@@ -1,0 +1,104 @@
+{
+  "color-space-for-untagged-svg-colors": "display-p3",
+  "fill": {
+    "automatic-gradient": "display-p3:0.62,0.07,0.10,1.0"
+  },
+  "fill-specializations": [
+    {
+      "appearance": "dark",
+      "value": {
+        "automatic-gradient": "display-p3:0.30,0.03,0.05,1.0"
+      }
+    },
+    {
+      "appearance": "tinted",
+      "value": "system-dark"
+    }
+  ],
+  "groups": [
+    {
+      "id": "document-sheet",
+      "name": "Document Sheet",
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "layers": [
+        {
+          "id": "document-sheet-layer",
+          "name": "Document Sheet",
+          "image-name": "DocumentSheet.svg",
+          "glass": true,
+          "hidden": false,
+          "opacity": 1.0,
+          "position": {
+            "scale": 1.0,
+            "translation-in-points": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "fold-and-band",
+      "name": "Fold And Band",
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "layers": [
+        {
+          "id": "fold-and-band-layer",
+          "name": "Fold And Band",
+          "image-name": "FoldAndBand.svg",
+          "glass": true,
+          "hidden": false,
+          "opacity": 1.0,
+          "position": {
+            "scale": 1.0,
+            "translation-in-points": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "id": "text-lines",
+      "name": "Text Lines",
+      "lighting": "individual",
+      "specular": true,
+      "shadow": {
+        "kind": "neutral",
+        "opacity": 0.4
+      },
+      "layers": [
+        {
+          "id": "text-lines-layer",
+          "name": "Text Lines",
+          "image-name": "TextLines.svg",
+          "glass": true,
+          "hidden": false,
+          "opacity": 1.0,
+          "position": {
+            "scale": 1.0,
+            "translation-in-points": [
+              0.0,
+              0.0
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "supported-platforms": {
+    "squares": "shared"
+  }
+}

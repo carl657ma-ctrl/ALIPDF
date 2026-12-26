@@ -1,0 +1,109 @@
+name: AliPDF
+options:
+  bundleIdPrefix: com.ali
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "26.0"
+  generateEmptyDirectories: false
+  createIntermediateGroups: true
+  fileTypes:
+    icon:
+      file: true
+      buildPhase: resources
+
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    TARGETED_DEVICE_FAMILY: "1,2"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    CODE_SIGN_STYLE: Manual
+    DEVELOPMENT_TEAM: ""
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    STRING_CATALOG_GENERATE_SYMBOLS: YES
+
+targets:
+  AliPDF:
+    type: application
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: AliPDF
+        excludes:
+          - Resources/Info.plist
+    settings:
+      base:
+        PRODUCT_NAME: AliPDF
+        PRODUCT_BUNDLE_IDENTIFIER: com.ali.alipdf
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
+        INFOPLIST_FILE: AliPDF/Resources/Info.plist
+        GENERATE_INFOPLIST_FILE: NO
+        SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+        GCC_TREAT_WARNINGS_AS_ERRORS: YES
+        ENABLE_PREVIEWS: YES
+        SUPPORTS_MACCATALYST: NO
+        SUPPORTS_MAC_DESIGNED_FOR_IPHONE_IPAD: NO
+      configs:
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: -O
+          SWIFT_COMPILATION_MODE: wholemodule
+          DEBUG_INFORMATION_FORMAT: dwarf-with-dsym
+          STRIP_INSTALLED_PRODUCT: YES
+        Debug:
+          SWIFT_OPTIMIZATION_LEVEL: -Onone
+          DEBUG_INFORMATION_FORMAT: dwarf
+
+  AliPDFTests:
+    type: bundle.unit-test
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: AliPDFTests
+    dependencies:
+      - target: AliPDF
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ali.alipdf.tests
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/AliPDF.app/$(BUNDLE_EXECUTABLE_FOLDER_PATH)/AliPDF"
+        BUNDLE_LOADER: "$(TEST_HOST)"
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+
+  AliPDFUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    deploymentTarget: "26.0"
+    sources:
+      - path: AliPDFUITests
+    dependencies:
+      - target: AliPDF
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.ali.alipdf.uitests
+        TEST_TARGET_NAME: AliPDF
+        GENERATE_INFOPLIST_FILE: YES
+        SWIFT_TREAT_WARNINGS_AS_ERRORS: YES
+
+schemes:
+  AliPDF:
+    build:
+      targets:
+        AliPDF: all
+        AliPDFTests: [test]
+        AliPDFUITests: [test]
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - AliPDFTests
+        - AliPDFUITests
+    profile:
+      config: Release
+    analyze:
+      config: Debug
+    archive:
+      config: Release

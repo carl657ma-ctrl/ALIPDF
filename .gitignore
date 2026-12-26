@@ -1,0 +1,4 @@
+build/
+*.xcodeproj/
+.spm-cache/
+.DS_Store
