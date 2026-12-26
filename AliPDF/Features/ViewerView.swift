@@ -507,13 +507,12 @@ struct ViewerView: View {
         }
     }
 
-    private func handleMerge(_ result: Result<[URL], Error>) {
+    private func handleMerge(_ result: Result<URL, Error>) {
         switch result {
         case .failure:
             message = String(localized: "That file could not be opened as a PDF.")
             return
-        case .success(let urls):
-            guard let url = urls.first else { return }
+        case .success(let url):
             let accessing = url.startAccessingSecurityScopedResource()
             defer { if accessing { url.stopAccessingSecurityScopedResource() } }
             guard let other = PDFDocument(url: url), !other.isLocked, other.pageCount > 0 else {
