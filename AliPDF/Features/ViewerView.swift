@@ -539,7 +539,7 @@ struct ViewerView: View {
             case .compress: sheet = .compress
             case .protect: sheet = .protect
             case .removePassword:
-                if let data = session.document.dataRepresentation(),
+                if let data = PDFEngine.unlockedData(document: session.document),
                    let check = PDFDocument(data: data), !check.isLocked {
                     exportItem = ExportItem(data: data, filename: "\(session.title)-unlocked", type: .pdf)
                 } else {

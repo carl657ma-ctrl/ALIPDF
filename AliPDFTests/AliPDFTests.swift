@@ -69,18 +69,20 @@ final class AliPDFTests: XCTestCase {
         PDFEngine.addSignature(page: page,
                                strokes: [[CGPoint(x: 0.1, y: 0.8), CGPoint(x: 0.5, y: 0.2), CGPoint(x: 0.9, y: 0.7)]],
                                at: CGPoint(x: 300, y: 300))
-        XCTAssertEqual(page.annotations.count, before + 5)
+        // PDFKit adds a popup child for the sticky note, so the raw count
+        // is +6 while the user-facing list shows the 5 real annotations.
+        XCTAssertEqual(page.annotations.count, before + 6)
         XCTAssertEqual(PDFEngine.annotationItems(document: document).count, before + 5)
         // Annotations survive a save/reload round trip.
         let data = document.dataRepresentation()
         XCTAssertNotNil(data)
         if let data, let reloaded = PDFDocument(data: data) {
-            XCTAssertEqual(reloaded.page(at: 0)?.annotations.count, before + 5)
+            XCTAssertEqual(reloaded.page(at: 0)?.annotations.count, before + 6)
         }
         if let last = page.annotations.last {
             page.removeAnnotation(last)
         }
-        XCTAssertEqual(page.annotations.count, before + 4)
+        XCTAssertEqual(page.annotations.count, before + 5)
     }
 
     func testMarkupOnSelection() {
@@ -211,7 +213,7 @@ final class AliPDFTests: XCTestCase {
             return
         }
         XCTAssertTrue(locked.unlock(withPassword: "secret123"))
-        let copy = locked.dataRepresentation().flatMap { PDFDocument(data: $0) }
+        let copy = PDFEngine.unlockedData(document: locked).flatMap { PDFDocument(data: $0) }
         XCTAssertNotNil(copy)
         XCTAssertEqual(copy?.isLocked, false)
     }

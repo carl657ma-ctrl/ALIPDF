@@ -156,7 +156,7 @@ enum PDFEngine {
         var items: [AnnotationItem] = []
         for pageIndex in 0..<document.pageCount {
             guard let page = document.page(at: pageIndex) else { continue }
-            for annotation in page.annotations where annotation.type != PDFAnnotationSubtype.widget.rawValue {
+            for annotation in page.annotations where annotation.type != PDFAnnotationSubtype.widget.rawValue && annotation.type != PDFAnnotationSubtype.popup.rawValue {
                 items.append(AnnotationItem(
                     pageIndex: pageIndex,
                     typeName: annotation.type ?? "Annotation",
@@ -362,6 +362,19 @@ enum PDFEngine {
         }
         context.closePDF()
         return data as Data
+    }
+
+    /// Copy of an unlocked document with encryption removed. PDFKit keeps
+    /// encryption when saving an unlocked document, so pages are copied
+    /// into a fresh document instead.
+    static func unlockedData(document: PDFDocument) -> Data? {
+        let copy = PDFDocument()
+        for index in 0..<document.pageCount {
+            guard let page = document.page(at: index)?.copy() as? PDFPage else { return nil }
+            copy.insert(page, at: copy.pageCount)
+        }
+        guard copy.pageCount == document.pageCount else { return nil }
+        return copy.dataRepresentation()
     }
 
     static func setMetadata(document: PDFDocument, title: String, author: String) {
