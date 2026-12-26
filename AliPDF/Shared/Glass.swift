@@ -30,25 +30,16 @@ struct AmbientBackdrop: View {
 extension View {
     /// Glass card surface; deployment target is iOS 26 so glass is native,
     /// with a material fallback kept for safety.
-    @ViewBuilder
     func glassCard(cornerRadius: CGFloat = 20) -> some View {
-        if #available(iOS 26, *) {
-            self.glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
-        } else {
-            self.background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: cornerRadius))
-        }
+        self.glassEffect(.regular, in: .rect(cornerRadius: cornerRadius))
     }
 
     @ViewBuilder
     func glassPill(tint: Color? = nil) -> some View {
-        if #available(iOS 26, *) {
-            if let tint {
-                self.glassEffect(.regular.tint(tint.opacity(0.35)).interactive(), in: .capsule)
-            } else {
-                self.glassEffect(.regular.interactive(), in: .capsule)
-            }
+        if let tint {
+            self.glassEffect(.regular.tint(tint.opacity(0.35)).interactive(), in: .capsule)
         } else {
-            self.background(.ultraThinMaterial, in: Capsule())
+            self.glassEffect(.regular.interactive(), in: .capsule)
         }
     }
 }

@@ -192,7 +192,7 @@ enum PDFEngine {
                 annotation.quadrilateralPoints = [
                     CGPoint(x: 0, y: bounds.height), CGPoint(x: bounds.width, y: bounds.height),
                     CGPoint(x: 0, y: 0), CGPoint(x: bounds.width, y: 0)
-                ]
+                ].map { NSValue(cgPoint: $0) }
                 annotation.color = color
                 page.addAnnotation(annotation)
                 added += 1
@@ -352,7 +352,7 @@ enum PDFEngine {
             kCGPDFContextAllowsCopying: true
         ]
         guard let context = CGContext(consumer: consumer, mediaBox: nil,
-                                      auxiliaryInfo: auxiliary as CFDictionary) else { return nil }
+                                      auxiliary as CFDictionary) else { return nil }
         for index in 0..<document.pageCount {
             guard let page = document.page(at: index) else { continue }
             var mediaBox = page.bounds(for: .mediaBox)

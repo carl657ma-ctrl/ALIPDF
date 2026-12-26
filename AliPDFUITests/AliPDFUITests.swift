@@ -7,21 +7,21 @@ final class AliPDFUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    private func launchApp() -> XCUIApplication {
+    @MainActor private func launchApp() -> XCUIApplication {
         let app = XCUIApplication()
         app.launchArguments += ["-AppleLanguages", "(en)", "-AppleLocale", "en_US"]
         app.launch()
         return app
     }
 
-    private func screenshot(_ app: XCUIApplication, _ name: String) {
+    @MainActor private func screenshot(_ app: XCUIApplication, _ name: String) {
         let attachment = XCTAttachment(screenshot: app.screenshot())
         attachment.name = name
         attachment.lifetime = .keepAlways
         add(attachment)
     }
 
-    func test01_homeAndSampleViewer() {
+    @MainActor func test01_homeAndSampleViewer() {
         let app = launchApp()
         XCTAssertTrue(app.buttons["home.openPDF"].waitForExistence(timeout: 10))
         screenshot(app, "01_home")
@@ -35,7 +35,7 @@ final class AliPDFUITests: XCTestCase {
         screenshot(app, "02_viewer_sample")
     }
 
-    func test02_annotateAndSignDocks() {
+    @MainActor func test02_annotateAndSignDocks() {
         let app = launchApp()
         app.buttons["Sample"].tap()
         XCTAssertTrue(app.buttons["dock.annotate"].waitForExistence(timeout: 10))
@@ -47,7 +47,7 @@ final class AliPDFUITests: XCTestCase {
         screenshot(app, "04_sign_dock")
     }
 
-    func test03_toolsAndOrganizePanels() {
+    @MainActor func test03_toolsAndOrganizePanels() {
         let app = launchApp()
         app.buttons["Sample"].tap()
         XCTAssertTrue(app.buttons["dock.tools"].waitForExistence(timeout: 10))
@@ -62,7 +62,7 @@ final class AliPDFUITests: XCTestCase {
         XCTAssertTrue(app.buttons["dock.annotate"].waitForExistence(timeout: 5))
     }
 
-    func test04_searchFlow() {
+    @MainActor func test04_searchFlow() {
         let app = launchApp()
         app.buttons["Sample"].tap()
         XCTAssertTrue(app.buttons["viewer.search"].waitForExistence(timeout: 10))
@@ -74,7 +74,7 @@ final class AliPDFUITests: XCTestCase {
         screenshot(app, "07_search_results")
     }
 
-    func test05_settings() {
+    @MainActor func test05_settings() {
         let app = launchApp()
         XCTAssertTrue(app.buttons["home.settings"].waitForExistence(timeout: 10))
         app.buttons["home.settings"].tap()
@@ -83,7 +83,7 @@ final class AliPDFUITests: XCTestCase {
         app.buttons["Done"].firstMatch.tap()
     }
 
-    func test06_iPadLayout() throws {
+    @MainActor func test06_iPadLayout() throws {
         try XCTSkipUnless(UIDevice.current.userInterfaceIdiom == .pad, "iPad only")
         let app = launchApp()
         XCTAssertTrue(app.buttons["home.openPDF"].waitForExistence(timeout: 10))

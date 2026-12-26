@@ -602,7 +602,7 @@ struct ViewerView: View {
                     exportItem = ExportItem(data: data, filename: filename, type: type)
                 }
             })
-        case .tools: ToolsPanel(session: session, onTool: handleTool)
+        case .tools: ToolsPanel(session: session, onTool: { handleTool($0) })
         case .info: DocumentInfoSheet(session: session)
         case .signaturePad:
             SignaturePadView { strokes in
