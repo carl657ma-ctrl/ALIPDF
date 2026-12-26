@@ -235,6 +235,8 @@ final class CIAnnotationObserver: NSObject, XCTestObservation {
     }
     func testCaseDidFinish(_ testCase: XCTestCase) {
         let failures = testCase.testRun?.failureCount ?? -1
-        print("::warning::TESTRESULT \(testCase.name) failures=\(failures)")
+        if failures != 0 {
+            print("::warning::TESTRESULT \(testCase.name) failures=\(failures)")
+        }
     }
 }

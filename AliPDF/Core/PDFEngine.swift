@@ -156,7 +156,7 @@ enum PDFEngine {
         var items: [AnnotationItem] = []
         for pageIndex in 0..<document.pageCount {
             guard let page = document.page(at: pageIndex) else { continue }
-            for annotation in page.annotations where annotation.type != PDFAnnotationSubtype.widget.rawValue && annotation.type != PDFAnnotationSubtype.popup.rawValue {
+            for annotation in page.annotations where !(annotation.type ?? "").lowercased().contains("widget") && !(annotation.type ?? "").lowercased().contains("popup") {
                 items.append(AnnotationItem(
                     pageIndex: pageIndex,
                     typeName: annotation.type ?? "Annotation",
