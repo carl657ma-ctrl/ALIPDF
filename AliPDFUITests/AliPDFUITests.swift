@@ -3,10 +3,6 @@ import XCTest
 
 final class AliPDFUITests: XCTestCase {
 
-    override class func setUp() {
-        super.setUp()
-        XCTestObservationCenter.shared.addTestObserver(CIAnnotationObserver())
-    }
 
     override func setUpWithError() throws {
         continueAfterFailure = false
@@ -99,16 +95,3 @@ final class AliPDFUITests: XCTestCase {
     }
 }
 
-// TEMPORARY CI diagnostics: surface failures as GitHub annotations.
-final class CIAnnotationObserver: NSObject, XCTestObservation {
-    func testCase(_ testCase: XCTestCase, didRecord issue: XCTIssue) {
-        let msg = issue.compactDescription.replacingOccurrences(of: "\n", with: " ")
-        print("::error::TESTFAIL \(testCase.name) \(msg)")
-    }
-    func testCaseDidFinish(_ testCase: XCTestCase) {
-        let failures = testCase.testRun?.failureCount ?? -1
-        if failures != 0 {
-            print("::warning::TESTRESULT \(testCase.name) failures=\(failures)")
-        }
-    }
-}

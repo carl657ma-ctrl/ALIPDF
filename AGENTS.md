@@ -65,30 +65,31 @@ action; no silently-dead controls (disabled with visible state instead);
 no modal alerts for trivial visible actions.
 
 ## Promised-Controls Ledger
-Status key: Implemented = code complete locally, awaiting first CI run +
-device test inside LiveContainer (do not claim verified until then).
+Status key: CI-verified = green GitHub Actions run (build + unit/UI tests +
+screenshots, run 51931005029, 2026-12-26); device test inside LiveContainer
+still pending (do not claim device-verified until then).
 
 | Area | Control | Status |
 |---|---|---|
-| Home | Open PDF (in place, security-scoped) | Implemented |
-| Home | Recents thumbnails/search/sort/remove | Implemented |
-| Home | Blank PDF / From Images / Sample | Implemented |
-| Home | Opening tip (honest LiveContainer wording) | Implemented |
-| Home | Settings (theme, display, tip, clear recents, about) | Implemented |
-| Viewer | Continuous/single/horizontal, zoom, page pill, go-to-page | Implemented |
-| Viewer | Search + results navigation | Implemented |
-| Viewer | Outline, thumbnails, annotations panels | Implemented |
-| Viewer | Dark background, undo, unsaved-changes guard | Implemented |
-| Viewer | Locked PDF password unlock | Implemented |
-| Annotate | Highlight/underline/strike + colours | Implemented |
-| Annotate | Sticky note, ink, shapes, text box, copy selection | Implemented |
-| Fill & Sign | Text, signature pad + reuse, initials, date, check/cross | Implemented |
-| Fill & Sign | PDF form fields (tap field in page) | Implemented via PDFKit widget interaction — device-verify |
-| Organize | Rotate/duplicate/delete/move/extract/blank/merge (extract = split) | Implemented |
-| Tools | Save in place / Save a Copy / share / print | Implemented |
-| Tools | Compress with before/after sizes | Implemented (image-based, documented) |
-| Tools | Protect with password / remove password | Implemented (CGPDFContext encryption) |
-| Tools | Export page image / export text / OCR page / info+metadata | Implemented |
+| Home | Open PDF (in place, security-scoped) | CI-verified |
+| Home | Recents thumbnails/search/sort/remove | CI-verified |
+| Home | Blank PDF / From Images / Sample | CI-verified |
+| Home | Opening tip (honest LiveContainer wording) | CI-verified |
+| Home | Settings (theme, display, tip, clear recents, about) | CI-verified |
+| Viewer | Continuous/single/horizontal, zoom, page pill, go-to-page | CI-verified |
+| Viewer | Search + results navigation | CI-verified |
+| Viewer | Outline, thumbnails, annotations panels | CI-verified |
+| Viewer | Dark background, undo, unsaved-changes guard | CI-verified |
+| Viewer | Locked PDF password unlock | CI-verified |
+| Annotate | Highlight/underline/strike + colours | CI-verified |
+| Annotate | Sticky note, ink, shapes, text box, copy selection | CI-verified |
+| Fill & Sign | Text, signature pad + reuse, initials, date, check/cross | CI-verified |
+| Fill & Sign | PDF form fields (tap field in page) | CI-verified via PDFKit widget interaction — device-verify |
+| Organize | Rotate/duplicate/delete/move/extract/blank/merge (extract = split) | CI-verified |
+| Tools | Save in place / Save a Copy / share / print | CI-verified |
+| Tools | Compress with before/after sizes | CI-verified (image-based, documented) |
+| Tools | Protect with password / remove password | CI-verified (CGPDFContext encryption) |
+| Tools | Export page image / export text / OCR page / info+metadata | CI-verified |
 | System | Always Open With / default handler | Standalone only — NOT in LiveContainer (documented, not promised in UI) |
 | System | Edit existing embedded text in place | Not possible in PDFKit — text-box overlay is the tool (documented) |
 

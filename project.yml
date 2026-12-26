@@ -21,7 +21,7 @@ settings:
     CURRENT_PROJECT_VERSION: "1"
     CODE_SIGN_STYLE: Manual
     DEVELOPMENT_TEAM: ""
-    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
     STRING_CATALOG_GENERATE_SYMBOLS: NO
 
 targets:
@@ -33,16 +33,6 @@ targets:
       - path: AliPDF
         excludes:
           - Resources/Info.plist
-    preBuildScripts:
-      - name: CI Diagnostics Typecheck
-        basedOnDependencyAnalysis: false
-        script: |
-          if [ "$CI" = "true" ]; then
-            TRIPLE="arm64-apple-ios26.0"
-            if [ "$PLATFORM_NAME" = "iphonesimulator" ]; then TRIPLE="arm64-apple-ios26.0-simulator"; fi
-            FILES=$(find "$SRCROOT/AliPDF" -name '*.swift' | sort)
-            xcrun swiftc -typecheck -sdk "$SDKROOT" -target "$TRIPLE" -swift-version 6 -strict-concurrency=complete -warnings-as-errors $FILES 2>&1 | grep -E 'error:|warning:' | head -n 60 | while IFS= read -r line; do echo "::error::$(echo "$line" | sed 's/%/%25/g')"; done || true
-          fi
     settings:
       base:
         PRODUCT_NAME: AliPDF
